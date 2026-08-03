@@ -1,4 +1,5 @@
 ﻿using Core.Entities;
+using Core.Interfaces;
 using Infrastructure.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -7,25 +8,19 @@ namespace StockAPI.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class ProductsController : ControllerBase
+    public class ProductsController(IGenericRepository<Product> repo) : ControllerBase
     {
-        private readonly StoreContext storeContext;
-
-        public ProductsController(StoreContext storeContext)
-        {
-            this.storeContext = storeContext;
-        }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Product>>> GetProducts()
+        public async Task<ActionResult<IReadOnlyList<Product>>> GetProducts([FromQuery] string? brand, [FromQuery] string? type, [FromQuery] string? sort)
         {
-            return await storeContext.Products.ToListAsync();
+            return Ok(await repo.ListAllAsync());
         }
 
         [HttpGet("{id:int}")]
         public async Task<ActionResult<Product>> GetProduct(int id)
         {
-            var product = await storeContext.Products.FindAsync(id);
+            var product = await repo.GetByIdAsync(id);
             if(product == null) { return NotFound(); }
             return product;
         }
@@ -33,9 +28,12 @@ namespace StockAPI.Controllers
         [HttpPost]
         public async Task<ActionResult<Product>> CreateProduct([FromBody] Product product)
         {
-            storeContext.Products.Add(product);
-            await storeContext.SaveChangesAsync();
-            return product;
+            repo.Add(product);
+            if(await repo.SaveAllAsync())
+            {
+                return CreatedAtAction("GetProducts", new { id = product.Id }, product);
+            }
+            return BadRequest("Problem creating the product");
         }
 
         [HttpPut("{id:int}")]
@@ -45,23 +43,42 @@ namespace StockAPI.Controllers
             {
                 return BadRequest("Canot Update this product");
             }
-            storeContext.Entry(product).State = EntityState.Modified;
-            await storeContext.SaveChangesAsync();
-            return NoContent();
+            repo.Update(product);
+            if(await repo.SaveAllAsync())
+            {
+                return NoContent();
+            }
+            return BadRequest("Problem updating the product");
         }
 
         [HttpDelete("{id:int}")]
         public async Task<ActionResult> DeleteProduct(int id)
         {
-            var product = await storeContext.Products.FindAsync(id);
+            var product = await repo.GetByIdAsync(id);
             if (product == null) { return NotFound(); }
-            storeContext.Products.Remove(product);
-            await storeContext.SaveChangesAsync();
-            return NoContent();
+            repo.Remove(product);
+            if (await repo.SaveAllAsync())
+            {
+                return NoContent();
+            }
+            return BadRequest("Problem Deeting the product");
         }
+
+        [HttpGet("brands")]
+        public async Task<ActionResult<IReadOnlyList<string>>> GetBrands()
+        {
+            return Ok();
+        }
+
+        [HttpGet("types")]
+        public async Task<ActionResult<IReadOnlyList<string>>> GetTypes()
+        {
+            return Ok();
+        }
+
         private bool ProductExists(int id)
         {
-            return storeContext.Products.Any(x => x.Id == id);
+            return repo.Exists(id);
         }
 
     }
