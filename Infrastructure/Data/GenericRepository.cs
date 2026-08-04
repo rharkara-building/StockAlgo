@@ -14,6 +14,13 @@ namespace Infrastructure.Data
             storeContext.Set<T>().Add(entity);
         }
 
+        public async Task<int> CountAsync(ISpecification<T> spec)
+        {
+            var query = storeContext.Set<T>().AsQueryable();
+            query = spec.ApplyCriteria(query);
+            return await query.CountAsync();
+        }
+
         public bool Exists(int id)
         {
             return storeContext.Set<T>().Any(x => x.Id == id);
@@ -24,9 +31,29 @@ namespace Infrastructure.Data
             return await storeContext.Set<T>().FindAsync(id);
         }
 
+        public async Task<T?> GetEntityWithSpec(ISpecification<T> spec)
+        {
+            return await ApplySpecification(spec).FirstOrDefaultAsync();
+        }
+
+        public Task<TResult?> GetEntityWithSpec<TResult>(ISpecification<T, TResult> spec)
+        {
+            throw new NotImplementedException();
+        }
+
         public async Task<IReadOnlyList<T>> ListAllAsync()
         {
             return await storeContext.Set<T>().ToListAsync();
+        }
+
+        public async Task<IReadOnlyList<T>> ListAsync(ISpecification<T> spec)
+        {
+            return await ApplySpecification(spec).ToListAsync();
+        }
+
+        public async Task<IReadOnlyList<TResult>> ListAsync<TResult>(ISpecification<T, TResult> spec)
+        {
+            return await ApplySpecification(spec).ToListAsync();
         }
 
         public void Remove(T entity)
@@ -43,6 +70,14 @@ namespace Infrastructure.Data
         {
             storeContext.Set<T>().Attach(entity);
             storeContext.Entry(entity).State = EntityState.Modified;
+        }
+        private IQueryable<T> ApplySpecification(ISpecification<T> spec)
+        {
+            return SpecificationEvaluator<T>.GetQuery(storeContext.Set<T>().AsQueryable(), spec);
+        }
+        private IQueryable<TResult> ApplySpecification<TResult>(ISpecification<T, TResult> spec)
+        {
+            return SpecificationEvaluator<T>.GetQuery<T, TResult> (storeContext.Set<T>().AsQueryable(), spec);
         }
     }
 }
