@@ -1,7 +1,6 @@
 using Core.Interfaces;
 using Infrastructure.Data;
 using Infrastructure.Services;
-using Microsoft.AspNetCore.Components;
 using Microsoft.EntityFrameworkCore;
 using StackExchange.Redis;
 using StockAPI.Middlewear;

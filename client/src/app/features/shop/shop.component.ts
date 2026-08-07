@@ -28,8 +28,9 @@ import { FormsModule } from '@angular/forms';
     MatPaginator,
     FormsModule
 ],
+  standalone: true,
   templateUrl: './shop.component.html',
-  styleUrl: './shop.component.css',
+  styleUrls: ['./shop.component.css'],
 })
 export class ShopComponent implements OnInit {
   private shopService = inject(ShopService);

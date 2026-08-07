@@ -5,9 +5,11 @@ import {MatIcon} from '@angular/material/icon';
 import { RouterLink, RouterLinkActive } from "@angular/router";
 import { BusyService } from '../../core/services/busy.service';
 import { MatProgressBar } from '@angular/material/progress-bar';
+import { CartService } from '../../core/services/cart.service';
 
 @Component({
   selector: 'app-header',
+  standalone: true,
   imports: [
     MatIcon,
     MatButton,
@@ -17,8 +19,9 @@ import { MatProgressBar } from '@angular/material/progress-bar';
     MatProgressBar
 ],
   templateUrl: './header.component.html',
-  styleUrl: './header.component.css',
+  styleUrls: ['./header.component.css'],
 })
 export class HeaderComponent {
   busyService = inject(BusyService);
+  cartService = inject(CartService);
 }
