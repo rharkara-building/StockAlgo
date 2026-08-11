@@ -15,6 +15,15 @@ namespace Infrastructure.Data
                 storeContext.Products.AddRange(products);
                 await storeContext.SaveChangesAsync();
             }
+
+            if(!storeContext.DeliveryMethods.Any())
+            {
+                var dmData = await File.ReadAllTextAsync("../Infrastructure/Data/SeedData/delivery.json");
+                var methods = JsonSerializer.Deserialize<List<DeliveryMethod>>(dmData);
+                if (methods == null) return;
+                storeContext.DeliveryMethods.AddRange(methods);
+                await storeContext.SaveChangesAsync();
+            }
         }
     }
 }
